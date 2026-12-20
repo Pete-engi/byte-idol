@@ -27,3 +27,9 @@
 /engine/Singing/SoulX-Singer-main/
 !/THIRD_PARTY.md
 !/tests/test_community.py
+!/byte_idol.py
+!/setup-agent.ps1
+!/.agents/skills/byte-idol/SKILL.md
+!/.claude/skills/byte-idol/SKILL.md
+!/tests/test_agent.py
+/.venv/

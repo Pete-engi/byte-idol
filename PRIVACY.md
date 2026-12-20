@@ -1,5 +1,7 @@
 # Data and privacy
 
+The agent workflow runs the renderer locally. Your agent provider may receive prompts, file paths, tool output or audio you share with it. Check its settings before using private material. Agent outputs go to the Music/Byte Idol folder under your home directory unless you choose another destination. Each take stores its prompt and settings with the audio. The following storage paths describe the optional Windows app.
+
 Byte Idol has no account system, hosted generation endpoint or built-in analytics. Ordinary generation uses local models. Initial installation contacts software and model hosts including Python package indexes, GitHub, PyTorch and Hugging Face. Those services can see connection metadata such as IP address and requested files. The launcher disables implicit Hugging Face token use and filters several common credential variables. This is not a security sandbox.
 
 The community app stores its runtime and models under `%LOCALAPPDATA%\ByteIdol\App-1.0`. Songs, prompts, lyrics, job settings and render logs live under `%LOCALAPPDATA%\ByteIdol\Songs`. The app also saves the last selected style. Files are ordinary local files without app-level encryption. Backups, sync tools and people with local access may see them. Deleting the app leaves songs in place. Remove unwanted song folders separately and check exported copies.

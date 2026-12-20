@@ -1,14 +1,52 @@
 # Byte Idol
 
-Turn an English prompt into a song on your own Windows PC. Choose a vocal style or an instrumental, play the result, and save a WAV or MP3. This is an early Windows preview.
+Make music with **Codex or Claude Code** on a Windows PC. Describe a song, choose a vocal style and ask for up to three takes. Your agent runs the local engine and returns links to MP3s, WAVs and lyrics. The desktop interface is optional.
 
-> A sunny indie pop song about missing the last bus and walking home with friends. Start with muted guitar, then bring everyone in for a handclap chorus. 112 BPM.
+## Share this prompt
 
-## [Download Byte Idol for Windows x64](https://github.com/Pete-engi/byte-idol/releases/download/v1.0.0-beta.1/Byte-Idol-Setup.exe)
+Paste this into a local coding agent with terminal access.
 
-Use Windows x64 with a BF16-capable NVIDIA GPU, a current driver, and about 25 GB free on the system drive. Development hardware used 10 GB of VRAM. There is no CPU-only backend. First setup needs internet access. Generation runs locally without a ChatGPT account, API key, or DAW.
+> Use https://github.com/Pete-engi/byte-idol to make two 45-second versions of a sunny indie pop song about missing the last bus with friends. Use June and a handclap chorus. Clone the repo, read its Byte Idol skill, check my GPU and explain any downloads before setup. Run locally and link both MP3s.
 
-1. Download and run **Byte-Idol-Setup.exe**. This preview is unsigned. See the [release notes and SHA-256 checksum](https://github.com/Pete-engi/byte-idol/releases/tag/v1.0.0-beta.1) or build from source below.
+**Requirements** — Windows x64, a BF16-capable NVIDIA GPU with current drivers, roughly 25 GB free and internet for first setup. Development hardware had 10 GB VRAM. No CPU-only backend. GitHub hosts the code. The PC runs the music models. Your coding agent may send prompts or tool output to its provider and may require its own account. The renderer requires no API key.
+
+## Run from the repository
+
+Clone or download this repository and open its root in your agent. The project includes [Codex instructions](.agents/skills/byte-idol/SKILL.md) and [Claude Code instructions](.claude/skills/byte-idol/SKILL.md). No global skill installation is required. See [Codex skills](https://developers.openai.com/codex/skills/) and [Claude Code skills](https://code.claude.com/docs/en/skills).
+
+**Codex**
+
+~~~text
+$byte-idol Make two country takes about a rainy county fair with Reed.
+~~~
+
+**Claude Code**
+
+~~~text
+/byte-idol Make a 45-second instrumental with muted trumpet and brushed drums.
+~~~
+
+### Manual setup and verification
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run the following in PowerShell from a fresh checkout. Setup downloads Python, PyTorch, dependencies and models. Review [third-party terms](THIRD_PARTY.md) first.
+
+~~~powershell
+.\setup-agent.ps1
+& .\.venv\Scripts\python.exe .\byte_idol.py 'A bright pop chorus about a midnight train' --voice june --seconds 45 --versions 2
+~~~
+
+Use `--plan` to check the request without generating. Use `--output` for a custom destination. Each run creates a new folder under your home Music/Byte Idol folder by default. Progress goes to stderr. The final JSON lists each take's files. Do not publish these files without reviewing them.
+
+Existing Byte Idol desktop users with models installed can skip setup and reuse the app's environment without opening a window.
+
+~~~powershell
+$python = "$env:LOCALAPPDATA\ByteIdol\App-1.0\runtime\cpython-3.11.18-windows-x86_64-none\python.exe"
+& $python .\byte_idol.py 'Acoustic guitar at sunrise' --desktop --voice instrumental --seconds 30
+~~~
+
+## Optional Windows desktop app
+
+1. Build from source using the instructions below. Run the locally built **Byte Idol Setup.exe**.
 2. Click **Try an example** or describe your idea. Leave the defaults in place for one 45-second song. First use offers to download the runtime and models.
 3. Under **Versions**, choose 1, 2 or 3. Click **Create song** or **Create 2 versions**. When it finishes, press **Play** in **My songs**.
 
