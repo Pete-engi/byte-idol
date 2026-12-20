@@ -1,0 +1,50 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Song Lab" Width="990" Height="740" MinWidth="880" MinHeight="650" WindowStartupLocation="CenterScreen" Background="#111519" Foreground="#F5F3ED" FontFamily="Segoe UI" FontSize="15" UseLayoutRounding="True">
+<Window.Resources>
+ <Style TargetType="Button">
+  <Setter Property="Foreground" Value="#E8EEEB"/><Setter Property="Background" Value="#293136"/><Setter Property="Padding" Value="16,10"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="body" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="body" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style x:Key="label" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#A7B6B8"/></Style>
+ <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="#ECEFED"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="item" CornerRadius="8" Padding="10" Background="#20292D"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#344D46"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<Grid Margin="28,23">
+ <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+ <DockPanel Margin="0,0,0,21">
+  <StackPanel Orientation="Horizontal" DockPanel.Dock="Left"><TextBlock Text="▂▅█▃▆" FontSize="17" VerticalAlignment="Center" Foreground="#A5EDC6" Margin="0,0,12,0"/><TextBlock Text="Song Lab" FontSize="26" FontWeight="SemiBold"/></StackPanel>
+  <TextBlock Text="LOCAL STUDIO    /    ENGLISH VOCALS" Style="{StaticResource label}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+ </DockPanel>
+ <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,22,0" Padding="0,0,8,0">
+ <StackPanel>
+  <TextBlock Text="What should it sound like?" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,12"/>
+  <Border Background="#20272D" CornerRadius="12" BorderBrush="#3B454B" BorderThickness="1" Padding="15,13" Height="112">
+    <Grid><TextBox Name="Prompt" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" TextWrapping="Wrap" AcceptsReturn="True" FontSize="17" VerticalScrollBarVisibility="Auto" MaxLength="1200"/>
+    <TextBlock Name="Hint" IsHitTestVisible="False" Foreground="#AAB5B9" TextWrapping="Wrap" FontSize="16" Text="A bright indie pop song about the first day of summer. Add jangly guitar and a handclap chorus."/></Grid>
+  </Border>
+  <DockPanel Margin="0,18,0,10"><TextBlock Text="CHOOSE A VOICE" Style="{StaticResource label}" VerticalAlignment="Center"/><Button Name="Preview" HorizontalAlignment="Right" Content="▷   Preview voice" FontSize="13" Padding="12,6"/></DockPanel>
+  <UniformGrid Name="Voices" Columns="3" Rows="2" Margin="-4,0,-4,0"/>
+  <StackPanel Orientation="Horizontal" Margin="0,14,0,14">
+   <TextBlock Text="LENGTH" Style="{StaticResource label}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+   <ComboBox Name="Length" Width="122" Padding="8,5" SelectedIndex="2"><ComboBoxItem>45 seconds</ComboBoxItem><ComboBoxItem>2 minutes</ComboBoxItem><ComboBoxItem>3 minutes</ComboBoxItem><ComboBoxItem>4 minutes</ComboBoxItem></ComboBox>
+   <CheckBox Name="Instrumental" Content="Instrumental" Margin="22,0,0,0" VerticalAlignment="Center" Foreground="#D6DEDB"/>
+  </StackPanel>
+  <Button Name="Create" Content="Create song" Padding="12,13" Background="#A5EDC6" Foreground="#14251E" FontSize="17" FontWeight="SemiBold"/>
+  <ProgressBar Name="Progress" Height="3" Margin="0,9,0,0" Visibility="Collapsed" Foreground="#A5EDC6" Background="#222B30" IsIndeterminate="True"/>
+  <TextBlock Name="Status" TextWrapping="Wrap" FontSize="13" Foreground="#C8D3D3" Margin="0,9,0,0"/>
+ </StackPanel></ScrollViewer>
+ <Border Grid.Column="1" Background="#192025" CornerRadius="14" Padding="14">
+  <DockPanel><TextBlock Text="My songs" DockPanel.Dock="Top" FontSize="19" FontWeight="SemiBold" Margin="3,0,0,12"/>
+   <Button DockPanel.Dock="Bottom" Name="Folder" Content="Open songs folder" FontSize="13" Margin="0,9,0,0"/>
+   <Grid><ListBox Name="Library" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+   <TextBlock Name="Empty" Foreground="#9EAEB4" Text="Your finished songs will appear here on this computer." TextWrapping="Wrap" Margin="4,8"/></Grid>
+  </DockPanel></Border>
+ </Grid>
+ <Border Grid.Row="2" CornerRadius="14" Background="#222A30" Padding="17,13" Margin="0,18,0,0"><DockPanel>
+  <Button DockPanel.Dock="Left" Name="Play" Content="▶" Background="#F8DB9F" Foreground="#20272D" FontSize="19" Width="52" Height="52" Padding="0"/>
+  <Button DockPanel.Dock="Right" Name="Wav" Content="Save WAV" Margin="9,0,0,0" VerticalAlignment="Center"/>
+  <Button DockPanel.Dock="Right" Name="Mp3" Content="Save MP3" Margin="8,0,0,0" VerticalAlignment="Center"/>
+  <Button DockPanel.Dock="Right" Name="Lyrics" Content="Lyrics" VerticalAlignment="Center"/>
+  <StackPanel Margin="16,0"><DockPanel><TextBlock Name="Time" DockPanel.Dock="Right" Foreground="#B7C6CB" FontSize="12" Margin="12,0,0,0"/><TextBlock Name="Title" Text="Select a song or preview a voice" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/></DockPanel>
+  <Slider Name="Seek" Margin="0,9,0,0" Minimum="0" Maximum="1" IsMoveToPointEnabled="True" Foreground="#A5EDC6"/></StackPanel>
+ </DockPanel></Border>
+</Grid></Window>

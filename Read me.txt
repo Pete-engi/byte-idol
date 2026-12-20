@@ -1,0 +1,31 @@
+Song Lab 1.0   |   Windows x64
+
+Start Song Lab, choose a voice, describe your song in English and click Create song.
+Choose Instrumental for music without lyrics. The first setup downloads the local
+models and runtime. Use a compatible NVIDIA GPU with BF16 support and an up-to-date
+driver. Tested on an RTX 3080 with 10 GB. Allow 25 GB of free space on the Windows
+drive. This build has no CPU, Mac or mobile backend.
+
+The player plays finished songs. Voice previews and the detailed vocal pass require an optional local voice pack. The source edition includes voice descriptions only. Save MP3 or Save WAV copies
+the selected recording to the folder you choose. Songs, lyrics and prompts stay
+in %LOCALAPPDATA%\SongLabCommunity\Songs. Model downloads require internet access. Inference
+uses the local computer. No account or music production software is needed.
+The detailed vocal pass can fail on difficult words or timing. In that case the
+app keeps the original voice-guided mix and displays a note.
+
+The installer unpacks the app into %LOCALAPPDATA%\SongLabCommunity\App-1.0 and adds a
+Start menu shortcut. To remove the app, close it and remove that folder and the
+shortcut. Preserve the separate Songs folder to keep your music.
+
+Components
+SoulX-Singer is an optional developer integration. Its source and weights are excluded.
+https://github.com/Soul-AILab/SoulX-Singer
+uv by Astral, MIT or Apache-2.0. License files in tools.
+https://github.com/astral-sh/uv
+The installer fetches third-party runtime, libraries and models from their hosts.
+See engine\locked.txt and engine\setup.py for versions and download sources.
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+https://huggingface.co/Runware/acestep-v15-turbo-diffusers
+https://huggingface.co/Soul-AILab/SoulX-Singer
+https://huggingface.co/adefossez/HTDemucs
+https://pytorch.org/audio/
