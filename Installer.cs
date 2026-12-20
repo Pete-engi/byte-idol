@@ -7,8 +7,8 @@ using System.Windows.Forms;
 class Installer {
  [STAThread] static int Main(string[] args){
   try{
-   string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SongLabCommunity",args.Length>0 && args[0]=="--check" ? "Test-"+Guid.NewGuid().ToString("N") : "App-1.0");
-   string exe=Path.Combine(dir,"Song Lab.exe");
+   string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ByteIdol",args.Length>0 && args[0]=="--check" ? "Test-"+Guid.NewGuid().ToString("N") : "App-1.0");
+   string exe=Path.Combine(dir,"Byte Idol.exe");
    if(!File.Exists(Path.Combine(dir,"extracted.ok"))||!File.Exists(exe)){
     Directory.CreateDirectory(dir);
     using(var src=Assembly.GetExecutingAssembly().GetManifestResourceStream("app.zip"))
@@ -27,9 +27,9 @@ class Installer {
    }
    string menu=Environment.GetFolderPath(Environment.SpecialFolder.Programs);
    dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-   dynamic shortcut=shell.CreateShortcut(Path.Combine(menu,"Song Lab Community.lnk"));
+   dynamic shortcut=shell.CreateShortcut(Path.Combine(menu,"Byte Idol.lnk"));
    shortcut.TargetPath=exe;shortcut.WorkingDirectory=dir;shortcut.Save();
    Process.Start(exe);return 0;
-  }catch(Exception e){if(args.Length==0)MessageBox.Show(e.Message,"Song Lab setup");return 1;}
+  }catch(Exception e){if(args.Length==0)MessageBox.Show(e.Message,"Byte Idol setup");return 1;}
  }
 }

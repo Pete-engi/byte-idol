@@ -4,7 +4,7 @@ here=Path(__file__).resolve().parent
 root=here.parent
 bank=json.loads((root/'singers.json').read_text())
 def voice(name):
-    if name not in bank:raise ValueError('Choose a registered Song Lab singer')
+    if name not in bank:raise ValueError('Choose a registered Byte Idol singer')
     return root/'Singers'/name/'Voice.wav'
 def get_profile(name):
     audio=voice(name)

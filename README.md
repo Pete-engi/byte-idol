@@ -1,6 +1,6 @@
-# Song Lab
+# Byte Idol
 
-Turn an English prompt into a song on your own Windows PC. Choose a vocal style or an instrumental, play the result, and save a WAV or MP3. The [Pete-engi project](https://github.com/Pete-engi/song-lab) is a pre-release source build.
+Turn an English prompt into a song on your own Windows PC. Choose a vocal style or an instrumental, play the result, and save a WAV or MP3. The [Pete-engi project](https://github.com/Pete-engi/byte-idol) is a pre-release source build.
 
 > A sunny indie pop song about missing the last bus and walking home with friends. Start with muted guitar, then bring everyone in for a handclap chorus. 112 BPM.
 
@@ -8,14 +8,25 @@ Turn an English prompt into a song on your own Windows PC. Choose a vocal style 
 
 Use Windows x64 with a BF16-capable NVIDIA GPU, a current driver, and about 25 GB free on the system drive. Development hardware used 10 GB of VRAM. There is no CPU-only backend. First setup needs internet access. Generation runs locally without a ChatGPT account, API key, or DAW.
 
-1. Build the installer below. Run **Song Lab Setup.exe** under your regular Windows account.
-2. Choose Reed, Kai, Ivy, June, Miles, or Luz. These are style descriptions. Voice identity can vary between takes. Choose **Instrumental** to skip lyrics.
-3. Enter your prompt, choose a length, and click **Create song**. Start with 45 seconds. The first run offers to download the runtime and models.
-4. Listen in **My songs** and save a copy. The app keeps a 48 kHz stereo WAV and a 256 kbps MP3 locally. See [data and privacy](PRIVACY.md) before sharing screenshots or logs.
+1. Build the installer below. Run **Byte Idol Setup.exe** under your regular Windows account.
+2. Click **Try an example** or describe your idea. Leave the defaults in place for one 45-second song. First use offers to download the runtime and models.
+3. Click **Create my song**. When it finishes, press **Play** in **My songs**.
+
+## Five ways to use Byte Idol
+
+| Feature | How to use it |
+| --- | --- |
+| The Audition | Pick Reed, Kai, Ivy, June, Miles or Luz. Click **Hear** to generate a 15-second sample. The first preview takes time. Later previews use the local cache. These are styles, so vocal identity can vary. |
+| The Studio | In **Create**, describe a song, choose a length and optionally select **No singing** for an instrumental. |
+| The Showdown | Choose two or three versions. Each uses the same lyrics with a different musical seed. In **My songs**, use **Play next version** and **Pick favorite**. A star marks the favorite in that group. |
+| The Encore | **Add a 30-second musical ending** continues the selected audio. **Make a new song from this idea** starts again from the prompt with fresh lyrics for vocal tracks. Each saves a new copy. |
+| The Stage | In **My songs**, play, seek, read lyrics or export a 48 kHz stereo WAV or 256 kbps MP3. |
+
+The Windows app keeps its own library under `%LOCALAPPDATA%\ByteIdol\Songs`. Previous development builds keep their own libraries. See [data and privacy](PRIVACY.md) before sharing screenshots or logs.
 
 ## How it works
 
-I used Codex to help write and test the Windows interface and Python pipeline. Song Lab coordinates pretrained models. It does not train a new music model or call Codex during rendering.
+I used Codex to help write and test the Windows interface and Python pipeline. Byte Idol coordinates pretrained models. It does not train a new music model or call Codex during rendering.
 
 | Stage | Implementation |
 | --- | --- |
@@ -25,7 +36,7 @@ I used Codex to help write and test the Windows interface and Python pipeline. S
 | Optional voice pass | With locally prepared singer references, [HTDemucs](https://huggingface.co/adefossez/HTDemucs) separates the lead, [Wav2Vec2](https://docs.pytorch.org/audio/stable/pipelines.html) helps align words, and [SoulX-Singer](https://huggingface.co/Soul-AILab/SoulX-Singer) sings the aligned part. Timing failures can leave the initial mix in place. |
 | Finish | [create.py](engine/create.py) handles levels, fades and encoding. WPF handles playback and export. |
 
-This community package excludes all recordings, previews and aligned voice profiles. The optional pass is inactive in the stock build. Its code is included for developers. No standalone voice pack is distributed. Pronunciation and lyric accuracy vary.
+The package excludes recordings and aligned voice profiles. Previews are synthesized locally. The optional pass is inactive in the stock build. Its integration code is included for developers. Pronunciation and lyric accuracy vary.
 
 ## Build on Windows
 
@@ -37,7 +48,7 @@ Install Python 3.11 x64 with pip and a working python command, PowerShell and .N
 
 [build.ps1](build.ps1) compiles the WPF app and checks the window. [package.py](package.py) assembles the app, scripts, licenses and uv into an embedded ZIP. [Installer.cs](Installer.cs) extracts it per user and creates a Start menu shortcut during normal installation. The build also runs a hidden extraction and window check. This checks packaging, not GPU inference. Local builds are unsigned.
 
-The app uses uv for private Python and PyTorch installs. See [dependencies](engine/locked.txt), [runtime setup](SongLab.cs) and [model downloads](engine/setup.py). Some downloads rely on upstream defaults. Build results may change over time.
+The app uses uv for private Python and PyTorch installs. See [dependencies](engine/locked.txt), [runtime setup](ByteIdol.cs) and [model downloads](engine/setup.py). Some downloads rely on upstream defaults. Build results may change over time.
 
 ## Credits and scope
 

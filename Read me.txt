@@ -1,19 +1,21 @@
-Song Lab 1.0   |   Windows x64
+Byte Idol 1.0   |   Windows x64
 
-Start Song Lab, choose a voice, describe your song in English and click Create song.
-Choose Instrumental for music without lyrics. The first setup downloads the local
+Start Byte Idol, click Try an example or type an idea, then click Create my song.
+Choose No singing for music without lyrics. The first setup downloads the local
 models and runtime. Use a compatible NVIDIA GPU with BF16 support and an up-to-date
 driver. Tested on an RTX 3080 with 10 GB. Allow 25 GB of free space on the Windows
 drive. This build has no CPU, Mac or mobile backend.
 
-The player plays finished songs. Voice previews and the detailed vocal pass require an optional local voice pack. The source edition includes voice descriptions only. Save MP3 or Save WAV copies
+Click Hear to make a 15-second voice sample. Voices can vary across songs.
+Choose two or three versions to compare in My songs. Pick a favorite or
+add a new ending. Use MP3 or WAV to copy
 the selected recording to the folder you choose. Songs, lyrics and prompts stay
-in %LOCALAPPDATA%\SongLabCommunity\Songs. Model downloads require internet access. Inference
+in %LOCALAPPDATA%\ByteIdol\Songs. Model downloads require internet access. Inference
 uses the local computer. No account or music production software is needed.
 The detailed vocal pass can fail on difficult words or timing. In that case the
 app keeps the original voice-guided mix and displays a note.
 
-The installer unpacks the app into %LOCALAPPDATA%\SongLabCommunity\App-1.0 and adds a
+The installer unpacks the app into %LOCALAPPDATA%\ByteIdol\App-1.0 and adds a
 Start menu shortcut. To remove the app, close it and remove that folder and the
 shortcut. Preserve the separate Songs folder to keep your music.
 

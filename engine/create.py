@@ -39,20 +39,43 @@ def generate(work):
     prompt=(dst/'prompt.txt').read_text(encoding='utf-8-sig').strip()
     voice=(dst/'voice.txt').read_text(encoding='utf-8-sig').strip()
     secs=int((dst/'seconds.txt').read_text(encoding='utf-8-sig'))
-    job=plan(prompt,voice,secs)
+    job=plan(prompt,voice,min(240,secs))
     job['style']=re.sub(r'(?i)\b(?:sung by|vocals by|singer|voice of|use)\s*[:=]?\s*(?:ivy|reed|miles|kai|luz|june)\b|\b\d+(?:\.\d+)?\s*[- ]?\s*(?:minutes?|mins?|seconds?|secs?)\b','',prompt)
+    action=(dst/'action.txt').read_text(encoding='utf-8-sig').strip() if (dst/'action.txt').exists() else 'new'
+    if action=='preview':
+        job.update(seconds=15,seed=5225,lyrics='[Chorus]\nOne more beat and the lights go low\nTake my hand and away we go\nSing it out and let it fly\nWe can light the sky')
+    elif action in ('take','extend'):
+        previous=(dst/'source.txt').read_text(encoding='utf-8-sig').strip()
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+',previous):raise ValueError('Invalid source')
+        parent=dst.parent/previous
+        if not (parent/'complete').exists():raise ValueError('Missing source track')
+        old=json.loads((parent/'song.json').read_text(encoding='utf8'))
+        for key in ('style','lyrics','singer','bpm','key'):
+            job[key]=old[key]
+        if action=='extend':
+            job.update(extend=str(parent/'song.wav'),seconds=30,lyrics='',
+                       style=old['style']+', seamless instrumental outro, no vocals')
+        else:
+            job['seconds']=old['seconds']
+    elif action not in ('new','regenerate'):raise ValueError('Unknown mode')
     path=work/'song.json'
     path.write_text(json.dumps(job))
-    if job['singer']:
+    if job['singer'] and action in ('new','regenerate'):
         run('Writing lyrics','write_song.py',path)
         job=json.loads(path.read_text())
         shutil.copyfile(work/'Lyrics.txt',dst/'lyrics.txt')
-    shutil.copyfile(path,dst/'song.json')
+    elif job['lyrics']:
+        (dst/'lyrics.txt').write_text(job['lyrics'],encoding='utf8')
     run('Composing and recording','render.py',path)
     raw=next(work.glob('Take *.wav'))
     x,r=sf.read(raw,dtype='float32',always_2d=True)
     assert r==48000
-    if job['singer'] and not (root/'Singers'/job['singer']/'SoulX.json').is_file():
+    if action=='extend':
+        if len(x)!=sf.info(parent/'song.wav').frames+30*r:raise ValueError('Extension length mismatch')
+        job.update(seconds=round(len(x)/r),style=old['style'],lyrics=old['lyrics'])
+        job.pop('extend')
+        if job['lyrics']:(dst/'lyrics.txt').write_text(job['lyrics'],encoding='utf8')
+    elif job['singer'] and (action=='preview' or not (root/'Singers'/job['singer']/'SoulX.json').is_file()):
         (dst/'guide.txt').write_text('Song ready with a style-based voice. Vocal identity can vary between songs.')
     elif job['singer']:
         try:
@@ -88,6 +111,9 @@ def generate(work):
             import traceback
             traceback.print_exc()
             (dst/'guide.txt').write_text('The detailed vocal pass failed. This is the first mix with the voice reference.')
+    (dst/'song.json').write_text(json.dumps(job),encoding='utf8')
+    (dst/'seconds.txt').write_text(str(round(len(x)/r)))
+    (dst/'voice.txt').write_text(job['singer'] or 'Instrumental')
     status('Preparing WAV and MP3')
     save(x)
     status('Ready')

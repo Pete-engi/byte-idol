@@ -1,6 +1,8 @@
 import sys
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +11,16 @@ from quickjob import plan, profiles
 
 
 class CommunityTests(unittest.TestCase):
+    def test_screen_controls(self):
+        tree = ET.parse(ROOT / "Window.xaml")
+        names = {element.get("Name") for element in tree.iter()}
+        code = (ROOT / "ByteIdol.cs").read_text(encoding="utf8")
+        for key in re.findall(r'(?:\bB|\bT|Get<\w+>)\("([A-Za-z]+)"\)', code):
+            self.assertIn(key, names)
+        for control in ("Example", "Preview", "Create", "Compare", "Winner",
+                        "Extend", "Redo", "Play", "Wav", "Mp3"):
+            self.assertIn('B("' + control + '").Click', code)
+
     def test_six_styles(self):
         self.assertEqual(len(profiles), 6)
         for voice in profiles:

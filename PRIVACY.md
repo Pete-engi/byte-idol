@@ -1,8 +1,10 @@
 # Data and privacy
 
-Song Lab has no account system, hosted generation endpoint or built-in analytics. Ordinary generation uses local models. Initial installation contacts software and model hosts including Python package indexes, GitHub, PyTorch and Hugging Face. Those services can see connection metadata such as IP address and requested files. The launcher disables implicit Hugging Face token use and filters several common credential variables. This is not a security sandbox.
+Byte Idol has no account system, hosted generation endpoint or built-in analytics. Ordinary generation uses local models. Initial installation contacts software and model hosts including Python package indexes, GitHub, PyTorch and Hugging Face. Those services can see connection metadata such as IP address and requested files. The launcher disables implicit Hugging Face token use and filters several common credential variables. This is not a security sandbox.
 
-The community app stores its runtime and models under `%LOCALAPPDATA%\SongLabCommunity\App-1.0`. Songs, prompts, lyrics, job settings and render logs live under `%LOCALAPPDATA%\SongLabCommunity\Songs`. The app also saves the last selected style. Files are ordinary local files without app-level encryption. Backups, sync tools and people with local access may see them. Deleting the app leaves songs in place. Remove unwanted song folders separately and check exported copies.
+The community app stores its runtime and models under `%LOCALAPPDATA%\ByteIdol\App-1.0`. Songs, prompts, lyrics, job settings and render logs live under `%LOCALAPPDATA%\ByteIdol\Songs`. The app also saves the last selected style. Files are ordinary local files without app-level encryption. Backups, sync tools and people with local access may see them. Deleting the app leaves songs in place. Remove unwanted song folders separately and check exported copies.
+
+Generated voice samples live under `%LOCALAPPDATA%\ByteIdol\Auditions`. They use a fixed sample lyric. Each comparison group stores its favorite locally.
 
 For bug reports, describe the symptom, Windows version, GPU family and the failing step. Use a made-up prompt. Never post raw logs, account tokens, home directory paths, your song library or an uncropped desktop. Check screenshots for usernames and notifications. Use recordings you have permission to share.
 
