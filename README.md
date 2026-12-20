@@ -1,14 +1,14 @@
 # Byte Idol
 
-Turn an English prompt into a song on your own Windows PC. Choose a vocal style or an instrumental, play the result, and save a WAV or MP3. The [Pete-engi project](https://github.com/Pete-engi/byte-idol) is a pre-release source build.
+Turn an English prompt into a song on your own Windows PC. Choose a vocal style or an instrumental, play the result, and save a WAV or MP3. This is an early Windows preview.
 
 > A sunny indie pop song about missing the last bus and walking home with friends. Start with muted guitar, then bring everyone in for a handclap chorus. 112 BPM.
 
-## Try it
+## [Download Byte Idol for Windows x64](https://github.com/Pete-engi/byte-idol/releases/download/v1.0.0-beta.1/Byte-Idol-Setup.exe)
 
 Use Windows x64 with a BF16-capable NVIDIA GPU, a current driver, and about 25 GB free on the system drive. Development hardware used 10 GB of VRAM. There is no CPU-only backend. First setup needs internet access. Generation runs locally without a ChatGPT account, API key, or DAW.
 
-1. Build the installer below. Run **Byte Idol Setup.exe** under your regular Windows account.
+1. Download and run **Byte-Idol-Setup.exe**. This preview is unsigned. See the [release notes and SHA-256 checksum](https://github.com/Pete-engi/byte-idol/releases/tag/v1.0.0-beta.1) or build from source below.
 2. Click **Try an example** or describe your idea. Leave the defaults in place for one 45-second song. First use offers to download the runtime and models.
 3. Under **Versions**, choose 1, 2 or 3. Click **Create song** or **Create 2 versions**. When it finishes, press **Play** in **My songs**.
 
