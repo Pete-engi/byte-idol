@@ -1,46 +1,63 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Byte Idol" Width="950" Height="780" MinWidth="760" MinHeight="580" WindowStartupLocation="CenterScreen" Background="#101419" Foreground="#F5F3ED" FontFamily="Segoe UI" FontSize="15" UseLayoutRounding="True">
 <Window.Resources>
  <Style TargetType="Button">
-  <Setter Property="Foreground" Value="#E8EEEB"/><Setter Property="Background" Value="#293136"/><Setter Property="Padding" Value="16,10"/><Setter Property="Cursor" Value="Hand"/>
-  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="body" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="body" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  <Setter Property="Foreground" Value="#E8EEEB"/><Setter Property="Background" Value="#2A2838"/><Setter Property="Padding" Value="16,10"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="body" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="body" Property="BorderBrush" Value="#EFE7FF"/><Setter TargetName="body" Property="BorderThickness" Value="1"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="body" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
  </Style>
  <Style x:Key="label" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#A7B6B8"/></Style>
- <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="#ECEFED"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="item" CornerRadius="8" Padding="10" Background="#20292D"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#344D46"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="#ECEFED"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="item" CornerRadius="8" Padding="10" Background="#22202D"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#42345F"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+
+ <Style x:Key="segments" TargetType="ListBox">
+  <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+  <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter.Value></Setter>
+  <Setter Property="ItemContainerStyle"><Setter.Value>
+   <Style TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="#C3BFD2"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+     <Border Name="tile" Background="#252331" CornerRadius="9" Margin="3,0" Padding="0,10" BorderThickness="1" BorderBrush="#343140"><ContentPresenter HorizontalAlignment="Center"/></Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tile" Property="Background" Value="#373348"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="tile" Property="Background" Value="#393054"/><Setter TargetName="tile" Property="BorderBrush" Value="#BA9BFF"/><Setter Property="Foreground" Value="#F2E9FF"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style>
+  </Setter.Value></Setter>
+ </Style>
 </Window.Resources>
 
-<Grid Margin="28,18">
+<Border Padding="34,18"><Border.Background><RadialGradientBrush Center=".8,0" GradientOrigin=".8,0" RadiusX=".75" RadiusY=".66"><GradientStop Color="#29213F" Offset="0"/><GradientStop Color="#13121B" Offset="1"/></RadialGradientBrush></Border.Background><Grid>
  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
- <DockPanel Margin="0,0,0,14">
-  <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-   <Button Name="NewSong" Content="Create" FontWeight="SemiBold"/>
-   <Button Name="Music" Content="My songs" Margin="6,0,0,0" FontWeight="SemiBold"/>
-  </StackPanel>
-  <StackPanel Orientation="Horizontal"><TextBlock Text="▂▅█▃▆" Foreground="#BAF488" VerticalAlignment="Center" FontSize="19" Margin="0,0,12,0"/><TextBlock Text="Byte Idol" FontWeight="Bold" FontSize="25"/></StackPanel>
+ <DockPanel Margin="0,0,0,22">
+  <Border DockPanel.Dock="Right" Background="#171522" CornerRadius="12" Padding="4"><StackPanel Orientation="Horizontal">
+   <Button Name="NewSong" Content="Create" Width="98" Padding="10,7" FontWeight="SemiBold"/>
+   <Button Name="Music" Content="My songs" Width="104" Padding="10,7" FontWeight="SemiBold"/>
+  </StackPanel></Border>
+  <StackPanel Orientation="Horizontal"><Path StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#BEA2FF" VerticalAlignment="Center" Data="M3,12 L3,20 M11,5 L11,27 M19,1 L19,31 M27,9 L27,23 M35,13 L35,19"/><TextBlock Text="Byte Idol" FontWeight="Bold" FontSize="24" VerticalAlignment="Center" Margin="12,0,0,0"/></StackPanel>
  </DockPanel>
  <ScrollViewer Grid.Row="1" Name="Compose" VerticalScrollBarVisibility="Auto">
- <StackPanel MaxWidth="735" Margin="10,4">
-  <TextBlock Text="What’s your song about?" FontSize="31" FontWeight="Bold"/>
+ <StackPanel MaxWidth="784" Margin="10,4">
+  <TextBlock Text="Create a song" FontSize="31" FontWeight="Bold"/>
   <DockPanel Margin="0,4,0,10">
    <Button Name="Example" DockPanel.Dock="Right" Content="Try an example" FontSize="14" Padding="12,7" Foreground="#CDE7FF"/>
-   <TextBlock Text="Describe a feeling, a story or a sound. We’ll write the lyrics." Foreground="#B9C7CC" VerticalAlignment="Center"/>
+   <TextBlock Text="Tell us what it’s about. We’ll make the music and lyrics." Foreground="#C4BDD5" VerticalAlignment="Center"/>
   </DockPanel>
-  <Border Background="#20272D" CornerRadius="12" BorderBrush="#43505B" BorderThickness="1" Padding="15,12" Height="94">
+  <Border Background="#201E2B" CornerRadius="12" BorderBrush="#524A67" BorderThickness="1" Padding="15,12" Height="94">
    <Grid><TextBox Name="Prompt" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" TextWrapping="Wrap" AcceptsReturn="True" FontSize="17" VerticalScrollBarVisibility="Auto" MaxLength="1200"/>
-   <TextBlock Name="Hint" IsHitTestVisible="False" Foreground="#AAB5B9" TextWrapping="Wrap" FontSize="17" Text="A happy pop song about a summer road trip with my best friends…"/></Grid>
+   <TextBlock Name="Hint" IsHitTestVisible="False" Foreground="#A9A4B9" TextWrapping="Wrap" FontSize="17" Text="Try a dreamy pop song about driving home at sunrise, with soft piano and a big chorus…"/></Grid>
   </Border>
   <DockPanel Margin="0,16,0,6">
-   <Button Name="Preview" DockPanel.Dock="Right" Content="Hear this voice" Padding="12,7" ToolTip="The first preview generates a short sample on your PC."/>
-   <TextBlock Text="Choose a singer" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
-   <CheckBox Name="Instrumental" Content="No singing" Margin="22,0,0,0" VerticalAlignment="Center" Foreground="#EBEFF1"/>
+   <Button Name="Preview" Foreground="#D5BFFF" Background="#302745" DockPanel.Dock="Right" Content="Hear this voice" Padding="12,7" ToolTip="The first preview generates a short sample on your PC."/>
+   <TextBlock Text="Singer" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
+   <CheckBox Name="Instrumental" Content="Instrumental only" Margin="22,0,0,0" VerticalAlignment="Center" Foreground="#EBEFF1"/>
   </DockPanel>
   <UniformGrid Name="Voices" Columns="3" Rows="2" Margin="-4,0"/>
   <Grid Margin="0,13,0,17"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <StackPanel><TextBlock Text="Song length" FontWeight="SemiBold" Margin="0,0,0,6"/>
-    <ComboBox Name="Length" Padding="10,7" SelectedIndex="0"><ComboBoxItem>45 seconds · Quick start</ComboBoxItem><ComboBoxItem>2 minutes</ComboBoxItem><ComboBoxItem>3 minutes</ComboBoxItem><ComboBoxItem>4 minutes</ComboBoxItem></ComboBox></StackPanel>
-   <StackPanel Grid.Column="2"><TextBlock Text="How many versions?" FontWeight="SemiBold" Margin="0,0,0,6"/>
-    <ComboBox Name="Takes" SelectedIndex="0" Padding="10,7"><ComboBoxItem>1 version · Fastest</ComboBoxItem><ComboBoxItem>2 versions to compare</ComboBoxItem><ComboBoxItem>3 versions to compare</ComboBoxItem></ComboBox></StackPanel>
+    <ListBox Style="{StaticResource segments}" Name="Length" Margin="-3,0" SelectedIndex="0"><ListBoxItem>45 sec</ListBoxItem><ListBoxItem>2 min</ListBoxItem><ListBoxItem>3 min</ListBoxItem><ListBoxItem>4 min</ListBoxItem></ListBox></StackPanel>
+   <StackPanel Grid.Column="2"><TextBlock Text="Versions" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <ListBox Style="{StaticResource segments}" Name="Takes" Margin="-3,0" SelectedIndex="0"><ListBoxItem>1</ListBoxItem><ListBoxItem>2</ListBoxItem><ListBoxItem>3</ListBoxItem></ListBox></StackPanel>
   </Grid>
-  <Button Name="Create" Content="Create my song" Padding="12,13" Background="#BAF488" Foreground="#14251E" FontSize="18" FontWeight="SemiBold"/>
+  <Button Name="Create" Content="Create song" Padding="12,14" Foreground="#20142F" FontSize="17" FontWeight="Bold"><Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#BDA1FF" Offset="0"/><GradientStop Color="#EABAFB" Offset="1"/></LinearGradientBrush></Button.Background></Button>
  </StackPanel></ScrollViewer>
  <Grid Name="ListenPage" Grid.Row="1" Visibility="Collapsed" Margin="0,10">
   <Grid.ColumnDefinitions><ColumnDefinition Width="265"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -51,30 +68,30 @@
   </DockPanel>
   <StackPanel Name="Empty" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
    <TextBlock Text="Your first song starts here." FontSize="24" FontWeight="Bold" Margin="0,0,0,18"/>
-   <Button Name="First" Content="Make a song" Background="#BAF488" Foreground="#14251E"/>
+   <Button Name="First" Content="Make a song" Background="#C5ABFF" Foreground="#1F1631"/>
   </StackPanel>
-  <ScrollViewer Grid.Column="1" Name="Details" VerticalScrollBarVisibility="Auto" Margin="26,0,0,0">
+  <ScrollViewer Grid.Column="1" Name="Details" VerticalScrollBarVisibility="Auto" Margin="32,0,0,0">
    <StackPanel Margin="0,0,8,0">
-    <TextBlock Name="Track" TextWrapping="Wrap" FontSize="23" FontWeight="SemiBold" MaxHeight="96" TextTrimming="CharacterEllipsis"/>
-    <TextBlock Name="Info" Foreground="#BAF488" Margin="0,8,0,18"/>
+    <TextBlock Name="SongName" FontSize="29" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,0,7"/><TextBlock Name="Track" Foreground="#C9C4D7" TextWrapping="Wrap" FontSize="15" MaxHeight="63" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Name="Info" Foreground="#C5ABFF" Margin="0,8,0,18"/>
     <UniformGrid Columns="2"><Button Name="Compare" Content="Play next version" Margin="0,0,6,0"/><Button Name="Winner" Content="☆ Pick favorite"/></UniformGrid>
     <Button Name="Lyrics" Content="Read lyrics" Margin="0,8,0,0"/>
-    <TextBlock Text="Save a copy" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,9"/>
-    <UniformGrid Columns="2"><Button Name="Mp3" Content="MP3 · Easy to share" Padding="6,12" Background="#BAF488" Foreground="#14251E" Margin="0,0,6,0"/><Button Name="Wav" Padding="6,12" Content="WAV · Full quality"/></UniformGrid>
-    <TextBlock Text="Try something else" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,5"/>
-    <TextBlock Text="Each change makes a new copy. Your original stays here." TextWrapping="Wrap" Foreground="#B9C7CC" Margin="0,0,0,10"/>
-    <Button Name="Extend" Content="Add a 30-second musical ending"/>
-    <Button Name="Redo" Content="Make a new song from this idea" Margin="0,8,0,0"/>
+    <TextBlock Text="Download this version" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,9"/>
+    <UniformGrid Columns="2"><Button Name="Mp3" Content="↓   MP3   ·   Share" Padding="6,12" Background="#C5ABFF" Foreground="#1F1631" Margin="0,0,6,0"/><Button Name="Wav" Padding="6,12" Content="↓   WAV   ·   Full quality"/></UniformGrid>
+    <TextBlock Text="Keep creating" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,5"/>
+    <TextBlock Text="Your original stays in My songs." TextWrapping="Wrap" Foreground="#C4BDD5" Margin="0,0,0,10"/>
+    <Button Name="Extend" Content="Extend by 30 seconds"/>
+    <Button Name="Redo" Content="Try a new take with fresh lyrics" Margin="0,8,0,0"/>
    </StackPanel>
   </ScrollViewer>
  </Grid>
  <StackPanel Grid.Row="2">
-  <ProgressBar Name="Progress" Height="4" Margin="0,7,0,0" Visibility="Collapsed" Foreground="#BAF488" Background="#222B30" IsIndeterminate="True"/>
-  <TextBlock Name="Status" TextWrapping="Wrap" FontSize="14" TextAlignment="Center" Foreground="#C8D3D3" Margin="0,8,0,0"/>
+  <ProgressBar Name="Progress" Height="4" Margin="0,7,0,0" Visibility="Collapsed" Foreground="#C5ABFF" Background="#222B30" IsIndeterminate="True"/>
+  <TextBlock Name="Status" TextWrapping="Wrap" FontSize="14" TextAlignment="Center" Foreground="#B7B2C9" Margin="0,8,0,0"/>
  </StackPanel>
- <Border Name="Player" Visibility="Collapsed" Grid.Row="3" CornerRadius="14" Background="#222A30" Padding="16,12" Margin="0,12,0,0"><DockPanel>
-  <Button DockPanel.Dock="Left" Name="Play" Content="▶  Play" Background="#F8DB9F" Foreground="#20272D" FontWeight="Bold" Width="108" Height="48" Padding="0"/>
+ <Border Name="Player" Visibility="Collapsed" Grid.Row="3" CornerRadius="14" Background="#272434" Padding="16,12" Margin="0,12,0,0"><DockPanel>
+  <Button DockPanel.Dock="Left" Name="Play" Content="▶  Play" Background="#C9B0FF" Foreground="#201E2B" FontWeight="Bold" Width="108" Height="48" Padding="0"/>
   <StackPanel Margin="16,0"><DockPanel><TextBlock Name="Time" DockPanel.Dock="Right" Foreground="#B7C6CB" FontSize="13" Margin="12,0,0,0"/><TextBlock Name="Title" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/></DockPanel>
-  <Slider Name="Seek" Margin="0,8,0,0" Minimum="0" Maximum="1" IsMoveToPointEnabled="True" Foreground="#BAF488"/></StackPanel>
+  <Slider Name="Seek" Margin="0,8,0,0" Minimum="0" Maximum="1" IsMoveToPointEnabled="True" Foreground="#C5ABFF"/></StackPanel>
  </DockPanel></Border>
-</Grid></Window>
+</Grid></Border></Window>

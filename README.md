@@ -10,16 +10,16 @@ Use Windows x64 with a BF16-capable NVIDIA GPU, a current driver, and about 25 G
 
 1. Build the installer below. Run **Byte Idol Setup.exe** under your regular Windows account.
 2. Click **Try an example** or describe your idea. Leave the defaults in place for one 45-second song. First use offers to download the runtime and models.
-3. Click **Create my song**. When it finishes, press **Play** in **My songs**.
+3. Under **Versions**, choose 1, 2 or 3. Click **Create song** or **Create 2 versions**. When it finishes, press **Play** in **My songs**.
 
 ## Five ways to use Byte Idol
 
 | Feature | How to use it |
 | --- | --- |
 | The Audition | Pick Reed, Kai, Ivy, June, Miles or Luz. Click **Hear** to generate a 15-second sample. The first preview takes time. Later previews use the local cache. These are styles, so vocal identity can vary. |
-| The Studio | In **Create**, describe a song, choose a length and optionally select **No singing** for an instrumental. |
-| The Showdown | Choose two or three versions. Each uses the same lyrics with a different musical seed. In **My songs**, use **Play next version** and **Pick favorite**. A star marks the favorite in that group. |
-| The Encore | **Add a 30-second musical ending** continues the selected audio. **Make a new song from this idea** starts again from the prompt with fresh lyrics for vocal tracks. Each saves a new copy. |
+| The Studio | In **Create**, describe a song, choose a length and optionally select **Instrumental only**. |
+| The Showdown | Choose two or three versions. Each uses the same lyrics with a different musical seed. In **My songs**, switch with **Play version 2** and use **Pick favorite**. A star marks the favorite in that group. |
+| The Encore | **Extend by 30 seconds** adds a musical ending. **Generate again with new lyrics** starts again from the prompt. Each saves a new copy. |
 | The Stage | In **My songs**, play, seek, read lyrics or export a 48 kHz stereo WAV or 256 kbps MP3. |
 
 The Windows app keeps its own library under `%LOCALAPPDATA%\ByteIdol\Songs`. Previous development builds keep their own libraries. See [data and privacy](PRIVACY.md) before sharing screenshots or logs.

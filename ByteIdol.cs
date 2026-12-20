@@ -34,7 +34,9 @@ class ByteIdol {
   selected=s;File.WriteAllText(Path.Combine(data,"voice.txt"),s);
   foreach(Button b in Get<Panel>("Voices").Children){
    bool on=(string)b.Tag==s;
-   b.Background=Ink(on?"#BAF488":"#242D32");b.Foreground=Ink(on?"#152621":"#E7ECEA");
+   b.Background=Ink(on?"#392F52":"#23212F");b.Foreground=Ink("#F7F4FF");
+   b.BorderBrush=Ink(on?"#C2A0FF":"#343140");
+   ((TextBlock)((Grid)b.Content).Children[2]).Text=on?"✓":"";
   }
  }
  string Group(string dir){
@@ -46,6 +48,7 @@ class ByteIdol {
   string id=Group(dir);
   return Directory.GetDirectories(songs).Where(x=>File.Exists(Path.Combine(x,"complete"))&&Group(x)==id).OrderBy(x=>x).ToArray();
  }
+ TimeSpan? resumeAt;
  bool music;
  string part="";
  void Page(bool library){
@@ -54,8 +57,8 @@ class ByteIdol {
   Get<FrameworkElement>("ListenPage").Visibility=library?Visibility.Visible:Visibility.Collapsed;
   foreach(string key in new[]{"Music","NewSong"}){
    bool on=(key=="Music")==library;
-   B(key).Background=Ink(on?"#BAF488":"#293136");
-   B(key).Foreground=Ink(on?"#14251E":"#FFFFFF");
+   B(key).Background=Ink(on?"#433653":"#171522");
+   B(key).Foreground=Ink(on?"#F4E9FF":"#C6C0D8");
   }
   if(library&&folder==null&&list.Items.Count>0)list.SelectedIndex=0;
   if(!library&&folder!=null)Toggle(false);
@@ -69,27 +72,39 @@ class ByteIdol {
   bool silent=Get<CheckBox>("Instrumental").IsChecked==true;
   B("Create").IsEnabled=!busy;
   B("Preview").IsEnabled=!busy&&!silent;
-  B("Preview").Content="Hear "+selected.Split(' ')[0];
+  B("Preview").Content="▷   Hear "+selected.Split(' ')[0];
   Get<Panel>("Voices").Opacity=silent ? .42 : 1;
   Get<FrameworkElement>("Details").Visibility=folder!=null?Visibility.Visible:Visibility.Collapsed;
   Get<FrameworkElement>("Player").Visibility=(music&&folder!=null||!music&&folder==null&&B("Play").IsEnabled)?Visibility.Visible:Visibility.Collapsed;
   if(folder!=null){
    string[] versions=Family(folder);
+   T("SongName").Text=NameOf(folder);
    T("Track").Text=Read(Path.Combine(folder,"prompt.txt"));
    T("Info").Text=Read(Path.Combine(folder,"voice.txt"))+"   ·   "+Read(Path.Combine(folder,"seconds.txt"))+" seconds   ·   Version "+(Array.IndexOf(versions,folder)+1)+" of "+versions.Length;
+   B("Compare").Content="Play version "+((Array.IndexOf(versions,folder)+1)%Math.Max(versions.Length,1)+1);
+   B("Redo").Content=Read(Path.Combine(folder,"voice.txt"))=="Instrumental"?"Generate another instrumental":"Generate again with new lyrics";
    B("Compare").Visibility=versions.Length>1?Visibility.Visible:Visibility.Collapsed;
    B("Winner").Content=File.Exists(Path.Combine(folder,"best"))?"★ Favorite":"☆ Pick favorite";
   }
  }
+ string NameOf(string d){
+  string text=Read(Path.Combine(d,"prompt.txt")).Split(new[]{'.','!','?',',','\n'})[0];
+  int start=text.IndexOf(" about ",StringComparison.OrdinalIgnoreCase);
+  if(start>=0)text=text.Substring(start+7).Trim();
+  return text.Length==0?"Untitled":Short(char.ToUpperInvariant(text[0])+text.Substring(1),44);
+ }
+ string Subtitle(string d){
+  return (File.Exists(Path.Combine(d,"best"))?"★  ":"")+Read(Path.Combine(d,"voice.txt")).Split(' ')[0]+"  ·  "+Read(Path.Combine(d,"label.txt"))+"  ·  "+File.GetLastWriteTime(Path.Combine(d,"complete")).ToString("MMM d, HH:mm");
+ }
  void LoadSongs(string choose){
   list.Items.Clear();
-  foreach(var d in Directory.GetDirectories(songs).OrderByDescending(p=>Directory.GetLastWriteTime(p))){
+  foreach(var d in Directory.GetDirectories(songs).OrderByDescending(p=>File.GetLastWriteTime(Path.Combine(p,"complete")))){
    if(!File.Exists(Path.Combine(d,"complete")))continue;
-   string v=Read(Path.Combine(d,"voice.txt")).Split(' ')[0];
+   if(choose==null)choose=Family(d).FirstOrDefault(x=>File.Exists(Path.Combine(x,"best")))??d;
    var item=new ListBoxItem{Tag=d,ToolTip=Read(Path.Combine(d,"prompt.txt"))};
    var lines=new StackPanel();
-   lines.Children.Add(new TextBlock{Text=Short((string)item.ToolTip,38),TextWrapping=TextWrapping.Wrap,Width=177,FontWeight=FontWeights.SemiBold});
-   lines.Children.Add(new TextBlock{Text=(File.Exists(Path.Combine(d,"best"))?"★ ":"")+v+"  "+Read(Path.Combine(d,"label.txt"))+"  ·  "+File.GetLastWriteTime(Path.Combine(d,"complete")).ToString("MMM d, HH:mm"),FontSize=12,Margin=new Thickness(0,5,0,0),Foreground=Ink("#B1D1C5")});
+   lines.Children.Add(new TextBlock{Text=NameOf(d),TextWrapping=TextWrapping.Wrap,Width=216,FontWeight=FontWeights.SemiBold});
+   lines.Children.Add(new TextBlock{Text=Subtitle(d),FontSize=12,Margin=new Thickness(0,5,0,0),Foreground=Ink("#CBBCE2")});
    item.Content=lines;list.Items.Add(item);if(d==choose)list.SelectedItem=item;
   }
   Get<FrameworkElement>("Empty").Visibility=list.Items.Count==0?Visibility.Visible:Visibility.Collapsed;
@@ -106,7 +121,11 @@ class ByteIdol {
  }
  void Save(string ext){
   if(folder==null)return;
-  var dialog=new SaveFileDialog{Filter=ext.ToUpper()+" audio|*."+ext,FileName="Byte Idol - "+Read(Path.Combine(folder,"voice.txt")).Split(' ')[0]+"."+ext,DefaultExt="."+ext};
+  string name=NameOf(folder);
+  foreach(char bad in Path.GetInvalidFileNameChars())name=name.Replace(bad,'-');
+  string suffix=Path.GetFileName(folder);
+  string version=" - V"+(Array.IndexOf(Family(folder),folder)+1)+" - "+suffix.Substring(Math.Max(0,suffix.Length-6));
+  var dialog=new SaveFileDialog{Filter=ext.ToUpper()+" audio|*."+ext,FileName=name+version+"."+ext,DefaultExt="."+ext};
   if(dialog.ShowDialog(w)==true)try{File.Copy(Path.Combine(folder,"song."+ext),dialog.FileName,true);Status("Saved "+dialog.FileName);}catch(Exception e){MessageBox.Show(w,e.Message);}
  }
  void Run(string exe,string args){
@@ -154,14 +173,14 @@ class ByteIdol {
    encore?Read(Path.Combine(source,"prompt.txt")):Get<TextBox>("Prompt").Text.Trim();
   if(prompt.Length==0){Status("Describe your song first.");Get<TextBox>("Prompt").Focus();return;}
   string seconds=encore?Read(Path.Combine(source,"seconds.txt")):
-   new int[]{45,120,180,240}[Get<ComboBox>("Length").SelectedIndex].ToString();
-  int count=mode=="new"?Get<ComboBox>("Takes").SelectedIndex+1:1;
+   new int[]{45,120,180,240}[Get<ListBox>("Length").SelectedIndex].ToString();
+  int count=mode=="new"?Get<ListBox>("Takes").SelectedIndex+1:1;
   string cache=Path.Combine(data,"Auditions",voice);
   if(preview&&File.Exists(Path.Combine(cache,"complete"))&&File.Exists(Path.Combine(cache,"song.wav"))){
    list.UnselectAll();Listen(Path.Combine(cache,"song.wav"),voice+"   /   Audition",null,true);return;
   }
   if(!Ready()&&MessageBox.Show(w,"First use downloads models and tools. Allow 25 GB free space and a compatible NVIDIA GPU. Continue?","Byte Idol setup",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-  busy=true;Toggle(false);Controls();Get<ProgressBar>("Progress").Visibility=Visibility.Visible;
+  busy=true;Get<FrameworkElement>("Compose").IsEnabled=false;Toggle(false);Controls();Get<ProgressBar>("Progress").Visibility=Visibility.Visible;
   B("Create").Content=preview?"Making a voice sample…":"Making music…";
   string first=null,group=mode=="regenerate"?Group(source):Guid.NewGuid().ToString("N");
   try{
@@ -186,7 +205,11 @@ class ByteIdol {
    if(preview){Page(false);list.UnselectAll();Listen(Path.Combine(cache,"song.wav"),voice+"   /   Audition",null,true);Status("Style preview · Performances vary with each song.");}
    else {Page(true);Status(count>1?"Press Play, then switch versions to compare.":"Your song is ready. Press Play to listen.");}
   }catch(Exception e){Status(e.Message);MessageBox.Show(w,e.Message,"Byte Idol");}
-  finally{working=null;busy=false;part="";B("Create").Content="Create my song";Controls();Get<ProgressBar>("Progress").Visibility=Visibility.Collapsed;}
+  finally{working=null;busy=false;Get<FrameworkElement>("Compose").IsEnabled=true;part="";UpdateCreate();Controls();Get<ProgressBar>("Progress").Visibility=Visibility.Collapsed;}
+ }
+ void UpdateCreate(){
+  int count=Get<ListBox>("Takes").SelectedIndex+1;
+  B("Create").Content=count>1?"Create "+count+" versions":"Create song";
  }
  void Init(){
   Directory.CreateDirectory(songs);
@@ -194,40 +217,64 @@ class ByteIdol {
   foreach(string name in names){
    var b=new Button{Tag=name,Margin=new Thickness(4),Padding=new Thickness(12,8,12,8)};
    string[] parts=name.Split(new string[]{" - "},StringSplitOptions.None);
-   var stack=new StackPanel();stack.Children.Add(new TextBlock{Text=parts[0],FontSize=17,FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Center});
-   stack.Children.Add(new TextBlock{Text=parts[1],FontSize=12,HorizontalAlignment=HorizontalAlignment.Center});
-   b.Content=stack;b.Click+=(o,e)=>{SetVoice(name);Get<CheckBox>("Instrumental").IsChecked=false;Controls();};Get<Panel>("Voices").Children.Add(b);
+   int index=Array.IndexOf(names,name);
+   string[] colors={"#FFC493","#8EDDE5","#E9ACE1","#B3BDFF","#FFE395","#FFABAD"};
+   b.BorderThickness=new Thickness(1);b.Padding=new Thickness(0,9,0,9);
+   b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+   System.Windows.Automation.AutomationProperties.SetName(b,name);
+   var row=new Grid{Margin=new Thickness(13,0,12,0)};
+   var mark=new Border{Width=36,Height=36,Background=Ink(colors[index]),CornerRadius=new CornerRadius(18),HorizontalAlignment=HorizontalAlignment.Left};
+   var bars=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+   int[][] levels={new[]{7,13,20,12,6},new[]{10,19,8,15,6},new[]{5,11,18,14,9},new[]{12,7,17,9,8},new[]{6,17,11,18,6},new[]{9,13,7,20,8}};
+   foreach(int h in levels[index])bars.Children.Add(new Border{Width=2.5,Height=h,CornerRadius=new CornerRadius(2),Margin=new Thickness(1,0,1,0),Background=Ink("#292238")});
+   mark.Child=bars;row.Children.Add(mark);
+   var stack=new StackPanel{Margin=new Thickness(49,0,20,0)};stack.Children.Add(new TextBlock{Text=parts[0],FontSize=16,FontWeight=FontWeights.SemiBold});
+   stack.Children.Add(new TextBlock{Text=parts[1],FontSize=13,Foreground=Ink("#C2BDCF")});
+   row.Children.Add(stack);row.Children.Add(new TextBlock{FontSize=18,Foreground=Ink("#C5ABFF"),VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Right});
+   b.Content=row;b.Click+=(o,e)=>{SetVoice(name);Get<CheckBox>("Instrumental").IsChecked=false;Controls();};Get<Panel>("Voices").Children.Add(b);
   }
   string old=Read(Path.Combine(data,"voice.txt"));SetVoice(names.Contains(old)?old:names[0]);
-  Get<TextBox>("Prompt").TextChanged+=(o,e)=>T("Hint").Visibility=Get<TextBox>("Prompt").Text.Length==0?Visibility.Visible:Visibility.Collapsed;
   B("Play").IsEnabled=B("Mp3").IsEnabled=B("Wav").IsEnabled=B("Lyrics").IsEnabled=false;
   Get<CheckBox>("Instrumental").Click+=(o,e)=>Controls();
   B("NewSong").Click+=(o,e)=>Page(false);B("First").Click+=(o,e)=>Page(false);
   B("Music").Click+=(o,e)=>Page(true);
   string[] examples={"A sunny pop song about a road trip with my best friends. Add handclaps and a catchy chorus.","A quiet country ballad about saying goodbye to my hometown, with soft acoustic guitar.","A bouncy rap about learning to skateboard and finally landing my first trick."};
   int example=0;
-  B("Example").Click+=(o,e)=>Get<TextBox>("Prompt").Text=examples[example++%examples.Length];
+  var promptBox=Get<TextBox>("Prompt");
+  promptBox.TextChanged+=(o,e)=>{
+   T("Hint").Visibility=promptBox.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
+   B("Example").Visibility=String.IsNullOrWhiteSpace(promptBox.Text)||examples.Contains(promptBox.Text)?Visibility.Visible:Visibility.Hidden;
+  };
+  B("Example").Click+=(o,e)=>promptBox.Text=examples[example++%examples.Length];
   B("Preview").Click+=(o,e)=>Create("preview");
   B("Extend").Click+=(o,e)=>Create("extend");
   B("Redo").Click+=(o,e)=>Create("regenerate");
   B("Winner").Click+=(o,e)=>{
    string pick=folder;
    foreach(string d in Family(pick))if(d!=pick)File.Delete(Path.Combine(d,"best"));
-   File.WriteAllText(Path.Combine(pick,"best"),"1");LoadSongs(pick);Status("Favorite saved. Choose MP3 or WAV to save a copy.");
+   File.WriteAllText(Path.Combine(pick,"best"),"1");
+   foreach(ListBoxItem item in list.Items)((TextBlock)((StackPanel)item.Content).Children[1]).Text=Subtitle((string)item.Tag);
+   Controls();Status("Favorite saved. Choose MP3 or WAV to save a copy.");
   };
   B("Compare").Click+=(o,e)=>{
    string[] group=Family(folder);if(group.Length<2)return;
    string next=group[(Array.IndexOf(group,folder)+1)%group.Length];
    var it=list.Items.Cast<ListBoxItem>().First(x=>(string)x.Tag==next);
-   var pos=player.Position;
-   list.SelectedItem=it;list.ScrollIntoView(it);player.Position=pos;Toggle(true);
+   resumeAt=player.Position;
+   list.SelectedItem=it;list.ScrollIntoView(it);
   };
-  list.SelectionChanged+=(o,e)=>{var it=list.SelectedItem as ListBoxItem;if(it==null)return;string d=(string)it.Tag;Listen(Path.Combine(d,"song.wav"),Read(Path.Combine(d,"voice.txt")).Split(' ')[0]+"   /   "+Short((string)it.ToolTip,60),d,false);};
+  list.SelectionChanged+=(o,e)=>{var it=list.SelectedItem as ListBoxItem;if(it==null)return;string d=(string)it.Tag;Listen(Path.Combine(d,"song.wav"),NameOf(d)+"   ·   "+Read(Path.Combine(d,"label.txt")),d,false);};
   B("Play").Click+=(o,e)=>Toggle(!playing);B("Wav").Click+=(o,e)=>Save("wav");B("Mp3").Click+=(o,e)=>Save("mp3");
   B("Folder").Click+=(o,e)=>Process.Start("explorer.exe",Q(songs));
   B("Lyrics").Click+=(o,e)=>new Window{Owner=w,Title="Lyrics",Width=490,Height=580,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new TextBox{Text=Read(Path.Combine(folder,"lyrics.txt")),IsReadOnly=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(24),FontSize=17}}.ShowDialog();
+  player.MediaOpened+=(o,e)=>{
+   if(!resumeAt.HasValue)return;
+   var pos=resumeAt.Value;resumeAt=null;
+   player.Position=player.NaturalDuration.HasTimeSpan&&pos>=player.NaturalDuration.TimeSpan?TimeSpan.Zero:pos;
+   Toggle(true);
+  };
   player.MediaEnded+=(o,e)=>{Toggle(false);player.Position=TimeSpan.Zero;};
-  player.MediaFailed+=(o,e)=>{Toggle(false);Status("Playback failed. "+e.ErrorException.Message);};
+  player.MediaFailed+=(o,e)=>{resumeAt=null;Toggle(false);Status("Playback failed. "+e.ErrorException.Message);};
   seek.ValueChanged+=(o,e)=>{if(!updating&&player.NaturalDuration.HasTimeSpan)player.Position=TimeSpan.FromSeconds(seek.Value);};
   var tick=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(300)};
   tick.Tick+=(o,e)=>{
@@ -237,6 +284,8 @@ class ByteIdol {
      T("Time").Text=Clock(seek.Value)+" / "+Clock(seek.Maximum);
     }
   };tick.Start();
+  Get<ListBox>("Takes").SelectionChanged+=(o,e)=>{if(!busy)UpdateCreate();};
+  UpdateCreate();
   B("Create").Click+=(o,e)=>Create("new");LoadSongs(null);Page(false);
   Status(Ready()?"Songs are saved automatically on this computer.":"First use downloads the music tools and requires a compatible NVIDIA GPU.");
   w.Closing+=(o,e)=>{if(busy&&MessageBox.Show(w,"Song creation is still running. Close the window and let it finish in the background?","Byte Idol",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)e.Cancel=true;};

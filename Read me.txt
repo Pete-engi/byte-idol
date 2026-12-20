@@ -1,7 +1,7 @@
 Byte Idol 1.0   |   Windows x64
 
-Start Byte Idol, click Try an example or type an idea, then click Create my song.
-Choose No singing for music without lyrics. The first setup downloads the local
+Start Byte Idol, click Try an example or type an idea, then click Create song.
+Choose Instrumental only for music without lyrics. The first setup downloads the local
 models and runtime. Use a compatible NVIDIA GPU with BF16 support and an up-to-date
 driver. Tested on an RTX 3080 with 10 GB. Allow 25 GB of free space on the Windows
 drive. This build has no CPU, Mac or mobile backend.
