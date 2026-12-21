@@ -80,6 +80,9 @@ class ByteIdol {
    string[] versions=Family(folder);
    T("SongName").Text=NameOf(folder);
    T("Track").Text=Read(Path.Combine(folder,"prompt.txt"));
+   string review=Read(Path.Combine(folder,"review.txt"));
+   T("Review").Text=review;
+   T("Review").Visibility=review.Length>0?Visibility.Visible:Visibility.Collapsed;
    T("Info").Text=Read(Path.Combine(folder,"voice.txt"))+"   ·   "+Read(Path.Combine(folder,"seconds.txt"))+" seconds   ·   Version "+(Array.IndexOf(versions,folder)+1)+" of "+versions.Length;
    B("Compare").Content="Play version "+((Array.IndexOf(versions,folder)+1)%Math.Max(versions.Length,1)+1);
    B("Redo").Content=Read(Path.Combine(folder,"voice.txt"))=="Instrumental"?"Generate another instrumental":"Generate again with new lyrics";

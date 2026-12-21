@@ -42,7 +42,10 @@ def generate(work):
     job=plan(prompt,voice,min(240,secs))
     job['style']=re.sub(r'(?i)\b(?:sung by|vocals by|singer|voice of|use)\s*[:=]?\s*(?:ivy|reed|miles|kai|luz|june)\b|\b\d+(?:\.\d+)?\s*[- ]?\s*(?:minutes?|mins?|seconds?|secs?)\b','',prompt)
     action=(dst/'action.txt').read_text(encoding='utf-8-sig').strip() if (dst/'action.txt').exists() else 'new'
-    if action=='preview':
+    if action=='reviewed':
+        job['lyrics']=(dst/'reviewed.txt').read_text(encoding='utf-8-sig').strip()
+        if not job['singer'] or not job['lyrics']:raise ValueError('Missing singer or lyrics')
+    elif action=='preview':
         job.update(seconds=15,seed=5225,lyrics='[Chorus]\nOne more beat and the lights go low\nTake my hand and away we go\nSing it out and let it fly\nWe can light the sky')
     elif action in ('take','extend'):
         previous=(dst/'source.txt').read_text(encoding='utf-8-sig').strip()
@@ -58,6 +61,9 @@ def generate(work):
         else:
             job['seconds']=old['seconds']
     elif action not in ('new','regenerate'):raise ValueError('Unknown mode')
+    standard = bool(job['singer']) and not (root/'Singers'/job['singer']/'SoulX.json').is_file()
+    check = standard and action not in ('extend','preview')
+    job['check_lyrics'] = check and (root/'checker/model.safetensors').is_file()
     path=work/'song.json'
     path.write_text(json.dumps(job))
     if job['singer'] and action in ('new','regenerate'):
@@ -67,7 +73,21 @@ def generate(work):
     elif job['lyrics']:
         (dst/'lyrics.txt').write_text(job['lyrics'],encoding='utf8')
     run('Composing and recording','render.py',path)
-    raw=next(work.glob('Take *.wav'))
+    if job['check_lyrics']:
+        report=json.loads((work/'check.json').read_text(encoding='utf8'))
+        chosen=report['attempts'][report['selected']]
+        raw=work/chosen['file']
+        job['seed']=chosen['seed']
+        shutil.copyfile(work/'check.json',dst/'check.json')
+        if chosen['changes']:
+            first=chosen['changes'][0]
+            sample=first['expected'] or first['heard']
+            (dst/'review.txt').write_text('Check the singing near "' + sample[:42] +
+                '". The automatic transcript may be wrong.',encoding='utf8')
+    else:
+        raw=next(work.glob('Take *.wav'))
+        if check:
+            (dst/'review.txt').write_text('Lyrics unchecked. Run setup again to install the local checker.')
     x,r=sf.read(raw,dtype='float32',always_2d=True)
     assert r==48000
     if action=='extend':

@@ -10,6 +10,7 @@ if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
     raise RuntimeError('A compatible NVIDIA GPU with BF16 support and current driver is needed.')
 with_voices=(root/'Singing/SoulX-Singer-main/cli/inference.py').exists() and any((root/'Singers').glob('*/SoulX.json'))
 for repo,folder,patterns,revision in [
+    ('openai/whisper-small.en','checker',['*.json','*.txt','model.safetensors'],'e8727524f962ee844a7319d92be39ac1bd25655a'),
     ('Qwen/Qwen2.5-1.5B-Instruct','writer',['*.json','*.safetensors','*.txt','LICENSE*'],'989aa7980e4cf806f80c7fef2b1adb7bc71aa306'),
     ('Runware/acestep-v15-turbo-diffusers','models/ace',['*.json','*.safetensors','*.pt','LICENSE*'],'be23effe449c5957947f3020fd63bee23c64abe4'),
     ('Soul-AILab/SoulX-Singer','Singing/weights',['model.pt','config.yaml'],'40493ad90286056c7a9095035164434a79daa8c9')]:

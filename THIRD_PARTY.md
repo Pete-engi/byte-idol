@@ -13,6 +13,7 @@ The runtime and dependencies are installed directly from their providers. See th
 | Resource | Review |
 | --- | --- |
 | [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Model card specifies Apache-2.0. Fetched for lyrics. |
+| [Whisper small.en](https://huggingface.co/openai/whisper-small.en) | Downloaded separately for local English transcription and take comparison. The model is excluded from the repository and installer. |
 | [ACE-Step 1.5 Turbo conversion](https://huggingface.co/Runware/acestep-v15-turbo-diffusers) | Fetched for music. The [upstream code license](https://github.com/ace-step/ACE-Step-1.5) does not establish terms for every converted weight. No explicit redistribution license was found on the conversion card. Keep weights out of builds and confirm terms before a public launch. |
 | [SoulX-Singer](https://github.com/Soul-AILab/SoulX-Singer), [HTDemucs](https://huggingface.co/adefossez/HTDemucs), [Wav2Vec2](https://docs.pytorch.org/audio/stable/pipelines.html) | Optional developer integration. The stock build excludes third-party singing code, voice recordings, alignment files and all model weights. Verify individual terms and voice permissions before adding any of them. |
 

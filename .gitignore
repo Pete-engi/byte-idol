@@ -33,3 +33,4 @@
 !/.claude/skills/byte-idol/SKILL.md
 !/tests/test_agent.py
 /.venv/
+/engine/checker/

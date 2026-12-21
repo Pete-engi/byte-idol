@@ -76,6 +76,7 @@
     <TextBlock Name="Info" Foreground="#C5ABFF" Margin="0,8,0,18"/>
     <UniformGrid Columns="2"><Button Name="Compare" Content="Play next version" Margin="0,0,6,0"/><Button Name="Winner" Content="☆ Pick favorite"/></UniformGrid>
     <Button Name="Lyrics" Content="Read lyrics" Margin="0,8,0,0"/>
+    <TextBlock Name="Review" Visibility="Collapsed" Foreground="#FFCF92" Margin="0,9,0,0" TextWrapping="Wrap" FontSize="14"/>
     <TextBlock Text="Download this version" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,9"/>
     <UniformGrid Columns="2"><Button Name="Mp3" Content="↓   MP3   ·   Share" Padding="6,12" Background="#C5ABFF" Foreground="#1F1631" Margin="0,0,6,0"/><Button Name="Wav" Padding="6,12" Content="↓   WAV   ·   Full quality"/></UniformGrid>
     <TextBlock Text="Keep creating" FontWeight="SemiBold" FontSize="20" Margin="0,22,0,5"/>

@@ -37,7 +37,15 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 
 Use `--plan` to check the request without generating. Use `--output` for a custom destination. Each run creates a new folder under your home Music/Byte Idol folder by default. Progress goes to stderr. The final JSON lists each take's files. Do not publish these files without reviewing them.
 
-Existing Byte Idol desktop users with models installed can skip setup and reuse the app's environment without opening a window.
+For a reviewed performance, pass `--lyrics "lyrics.txt"` with a vocal style. Use a UTF-8 file with section labels like `[Verse 1]` and `[Chorus]` and one phrase per line. This skips automatic writing. The singer may still change, omit or repeat words. Listen through each take before sharing.
+
+### Checking the performance
+
+For standard English vocal tracks, the renderer transcribes the mix locally with Whisper and compares the words in order. A mismatch triggers another performance. Short lines can share a phrase on retries. Byte Idol keeps the closest match out of up to three attempts per version (two for tracks over a minute). This adds time. A matching first take ends the search early. Instrumentals, previews, extensions and the optional custom voice pass skip this check.
+
+The local `check.json` contains automatic transcripts, word differences and the zero-based selected attempt. The lower score indicates fewer estimated differences. It's a ranking heuristic. Background music, accents and intentional vocal effects can confuse the checker. When differences remain, the app shows a warning and the agent returns a review note. Listen before sharing.
+
+For an older checkout, update the source and rerun `setup-agent.ps1` to fetch the English checker (about 1 GB). Existing desktop users can reuse the installed app's engine without opening a window. Older desktop engines lack the new checks, so use the updated checkout and its own environment for those features.
 
 ~~~powershell
 $python = "$env:LOCALAPPDATA\ByteIdol\App-1.0\runtime\cpython-3.11.18-windows-x86_64-none\python.exe"

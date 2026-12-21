@@ -8,9 +8,61 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 from quickjob import plan, profiles
+from phrasing import layout, parse_lines, delivery, link_short_lines
+from lyric_check import compare, selection, words
 
 
 class CommunityTests(unittest.TestCase):
+    def test_rephrase_preserves_words_and_sections(self):
+        sheet = "[Verse]\nYou held the light\nI turned the key\nOh my\n[Chorus]\nRoll on\nRoll on"
+        linked = link_short_lines(sheet)
+        self.assertEqual(words(sheet), words(linked))
+        self.assertIn('light I turned', linked)
+        self.assertIn('Oh my\n[Chorus]\nRoll on Roll on', linked)
+
+    def test_intentional_chorus_and_punctuation(self):
+        sheet = "[Chorus]\nWe’re home!\n[Verse 2]\nHold on\n[Chorus]\nWe're home."
+        self.assertEqual(compare(sheet, "were home hold on we're home")['changes'], [])
+        self.assertGreater(compare(sheet, "we're home hold on")['cost'], 0)
+
+    def test_missing_line_and_repetition(self):
+        sheet = "[Verse]\nYou held the light\nI turned the key\nThat old blue truck"
+        missing = compare(sheet, "You held the light that old blue truck")
+        repeat = compare(sheet, "You held the light I turned the key I turned the key that old blue truck")
+        near = compare(sheet, "You held the light I turned a key that old blue truck")
+        self.assertEqual(missing['changes'][0]['expected'], 'i turned the key')
+        self.assertEqual(repeat['changes'][0]['heard'], 'i turned the key')
+        self.assertEqual(selection([missing, near, repeat])['selected'], 1)
+        self.assertEqual(selection([near, compare(sheet, sheet)])['selected'], 1)
+
+    def test_single_word_drop(self):
+        diff = compare("We don't push her anymore", "We dont push anymore")
+        self.assertEqual(diff['changes'][0]['expected'], 'her')
+        self.assertGreater(compare('the whole line', '')['cost'], diff['cost'])
+
+    def test_phrases_leave_room_for_cadence(self):
+        for bpm in (68, 88, 104, 120):
+            for seconds in (15, 30, 45, 90, 120, 180, 240):
+                job = dict(seconds=seconds, bpm=bpm)
+                order, counts = layout(job)
+                self.assertLessEqual(sum(counts[k] for k in order), max(2, int(seconds*bpm/480)))
+                hook, other = layout(dict(job, hook=True))
+                self.assertEqual(hook[0], 'Chorus')
+                self.assertCountEqual(order, hook)
+                self.assertEqual(counts, other)
+
+    def test_short_form(self):
+        job = dict(seconds=45, bpm=88)
+        self.assertEqual(layout(job)[1], {'Verse 1': 3, 'Chorus': 3})
+        self.assertIn('early', delivery(job))
+        self.assertEqual(layout(dict(job, seconds=15))[1], {'Chorus': 2})
+
+    def test_writer_cleanup(self):
+        raw = '[Verse 1]\n3 lines\n- First light\nFirst light\n(second guitar)\n2. Last night\n[Chorus]\nHold on\nHold on\n'
+        lines = parse_lines(raw, {'Verse 1': 2, 'Chorus': 2})
+        self.assertEqual(lines['Verse 1'], ['First light', 'Last night'])
+        self.assertEqual(lines['Chorus'], ['Hold on', 'Hold on'])
+
     def test_screen_controls(self):
         tree = ET.parse(ROOT / "Window.xaml")
         names = {element.get("Name") for element in tree.iter()}

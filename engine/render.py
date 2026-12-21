@@ -8,6 +8,7 @@ import huggingface_hub.utils as hub,httpx
 hub.httpx=httpx
 import torch, soundfile as sf,numpy as np
 from diffusers import AceStepPipeline
+from phrasing import delivery, link_short_lines
 
 def stereo(path):
     from scipy.signal import resample_poly
@@ -43,8 +44,8 @@ def render(job,out):
     prefix=stereo(job['extend']) if job.get('extend') else None
     original=stereo(edit['file']) if edit else None
     style=job['style']
-    if job.get('clarity') and job.get('lyrics') and 'clear consonants' not in style.lower():
-        style='One centered dry studio lead vocal, clear consonants, natural pitch, precise syllables and space between lines, sparse backing under verses. '+style
+    if job.get('clarity') and job.get('lyrics'):
+        style=delivery(job)+style
     reference=job.get('reference')
     if job.get('singer') and job.get('lyrics'):
         name=job['singer']
@@ -84,12 +85,22 @@ def render(job,out):
         p.prepare_src_latents=extend_latents
         kw.update(task_type='repaint',src_audio=torch.from_numpy(prefix[-context*48000:].T.copy()),
                   repainting_start=context-.2,repainting_end=duration)
-    for i in range(job['takes']):
+    checker = None
+    reports = []
+    if job.get('check_lyrics'):
+        from lyric_check import Checker, selection
+        checker = Checker(root/'checker')
+    attempts = (3 if duration <= 60 else 2) if checker else job['takes']
+    for i in range(attempts):
         torch.cuda.empty_cache()
         seed=job['seed']+i
         torch.manual_seed(seed)
+        sung = link_short_lines(job['lyrics']) if checker and i else job['lyrics']
+        prompt = style
+        if checker and i:
+            prompt += ' One continuous take, vocal starts on the first beat, clearly sung verse and refrain.'
         with torch.inference_mode():
-            a=p(prompt=style,lyrics=job['lyrics'] or '[Instrumental]',audio_duration=duration,bpm=job['bpm'],keyscale=job['key'],timesignature='4',generator=torch.Generator('cuda').manual_seed(seed),num_inference_steps=8,guidance_scale=1.,shift=3.,**kw).audios[0].cpu().float().numpy().T
+            a=p(prompt=prompt,lyrics=sung or '[Instrumental]',audio_duration=duration,bpm=job['bpm'],keyscale=job['key'],timesignature='4',generator=torch.Generator('cuda').manual_seed(seed),num_inference_steps=8,guidance_scale=1.,shift=3.,**kw).audios[0].cpu().float().numpy().T
         if edit:
             patch=a[start-left:end-left].copy()
             old=original[start:end]
@@ -120,6 +131,17 @@ def render(job,out):
         sf.write(file,a,48000,subtype='FLOAT' if prefix is not None and peak>1 else 'PCM_24')
         y,r=sf.read(file,always_2d=True)
         print(file,y.shape,r,'peak and RMS dBFS',20*np.log10([np.abs(y).max(),np.mean(y*y)**.5]),flush=True)
+        if checker:
+            progress = out.parent/'progress.txt'
+            progress.write_text(f'Checking sung words · attempt {i+1} of {attempts}', encoding='utf8')
+            report = checker.check(a, job['lyrics'])
+            reports.append(dict(report, seed=seed, file=file.name, linked=sung!=job['lyrics']))
+            if not report['changes']:
+                break
+            if i+1 < attempts:
+                progress.write_text('Trying another performance with the same lyrics', encoding='utf8')
+    if reports:
+        (out/'check.json').write_text(json.dumps(selection(reports), indent=2), encoding='utf8')
 
 if __name__=='__main__':
     render(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8-sig')),Path(sys.argv[1]).parent)
