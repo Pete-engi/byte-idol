@@ -8,7 +8,7 @@ import huggingface_hub.utils as hub,httpx
 hub.httpx=httpx
 import torch, soundfile as sf,numpy as np
 from diffusers import AceStepPipeline
-from phrasing import delivery, link_short_lines
+from phrasing import delivery, performance_text
 
 def stereo(path):
     from scipy.signal import resample_poly
@@ -50,7 +50,7 @@ def render(job,out):
     if job.get('singer') and job.get('lyrics'):
         name=job['singer']
         tone=json.loads((root/'singers.json').read_text())[name]
-        style=tone+', consistent single lead throughout, '+style
+        style=tone+'. '+style
         clip=root/'Singers'/name/'Voice.wav'
         reference=reference or (clip if clip.is_file() else None)
     ref=stereo(reference) if reference else original if edit else prefix
@@ -95,10 +95,10 @@ def render(job,out):
         torch.cuda.empty_cache()
         seed=job['seed']+i
         torch.manual_seed(seed)
-        sung = link_short_lines(job['lyrics']) if checker and i else job['lyrics']
+        sung = performance_text(job['lyrics'], duration, i) if checker else job['lyrics']
         prompt = style
         if checker and i:
-            prompt += ' One continuous take, vocal starts on the first beat, clearly sung verse and refrain.'
+            prompt = 'Vocal song. One lead singer performs every line, minimal backing, dry intimate vocal. ' + style
         with torch.inference_mode():
             a=p(prompt=prompt,lyrics=sung or '[Instrumental]',audio_duration=duration,bpm=job['bpm'],keyscale=job['key'],timesignature='4',generator=torch.Generator('cuda').manual_seed(seed),num_inference_steps=8,guidance_scale=1.,shift=3.,**kw).audios[0].cpu().float().numpy().T
         if edit:

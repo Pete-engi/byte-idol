@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 from quickjob import plan, profiles
-from phrasing import layout, parse_lines, delivery, link_short_lines
+from phrasing import layout, parse_lines, delivery, link_short_lines, performance_text
 from lyric_check import compare, selection, words
 
 
@@ -54,8 +54,27 @@ class CommunityTests(unittest.TestCase):
     def test_short_form(self):
         job = dict(seconds=45, bpm=88)
         self.assertEqual(layout(job)[1], {'Verse 1': 3, 'Chorus': 3})
-        self.assertIn('early', delivery(job))
+        self.assertIn('first bar', delivery(job))
         self.assertEqual(layout(dict(job, seconds=15))[1], {'Chorus': 2})
+
+    def test_singer_diction(self):
+        cues = {delivery(dict(seconds=35, singer=name)) for name in profiles}
+        self.assertEqual(len(cues), len(profiles))
+        self.assertNotIn('first bar', delivery(dict(seconds=90)))
+        self.assertEqual(words('Good night!'), words('goodnight'))
+        self.assertNotEqual(words('good night night'), words('goodnight'))
+
+    def test_short_retry_preserves_words_and_repeats(self):
+        sheet = '[Verse 1]\nI saw you standing there\n[Chorus]\nCome back to me tonight\nCome back to me tonight'
+        self.assertEqual(performance_text(sheet, 35, 0), sheet)
+        for attempt in (1, 2):
+            sung = performance_text(sheet, 35, attempt)
+            self.assertEqual(words(sung), words(sheet))
+            self.assertTrue(sung.endswith('[Outro]'))
+        self.assertTrue(performance_text(sheet, 35, 1).startswith('[Chorus]'))
+        self.assertIn('tonight.', performance_text(sheet, 35, 2))
+        self.assertIn('[Verse 1]', performance_text(sheet, 90, 1))
+        self.assertIn('[Bridge]', performance_text(sheet + '\n[Bridge]', 35, 1))
 
     def test_writer_cleanup(self):
         raw = '[Verse 1]\n3 lines\n- First light\nFirst light\n(second guitar)\n2. Last night\n[Chorus]\nHold on\nHold on\n'

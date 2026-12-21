@@ -45,10 +45,18 @@ def parse_lines(raw, counts):
 
 
 def delivery(job):
-    if job['seconds'] <= 60:
-        return ('Short pickup, vocals enter early, continuous live performance, steady groove, '
-                'smooth connected phrases, audible word endings, final chord rings out. ')
-    return 'Connected lead vocal phrases, clear word endings, continuous accompaniment, natural transitions. '
+    name = job.get('singer', '').split(' - ')[0]
+    cues = {
+        'Ivy': 'Clear front vowels with a soft breath after the phrase.',
+        'June': 'Conversational verse, precise consonant attacks, open sustained chorus vowels.',
+        'Miles': 'Syllabic soul phrasing, warm vowels and distinct final consonants.',
+        'Reed': 'Storytelling diction, light twang, clean word endings.',
+        'Kai': 'Rhythmic syllables right on the beat with a clearly sung hook.',
+        'Luz': 'Clear English lyrics, bright vowels and clean syllable transitions.',
+    }
+    entry = 'Singing starts in the first bar. ' if job['seconds'] <= 60 else ''
+    return ('Close-miked solo singing, voice above the backing. ' + entry +
+            cues.get(name, 'Clear diction, natural breaths.') + ' ')
 
 
 def link_short_lines(text):
@@ -72,3 +80,23 @@ def link_short_lines(text):
     if pending:
         result.append(pending)
     return '\n'.join(result)
+
+
+def performance_text(sheet, seconds, attempt):
+    """Change phrasing on retries, leaving the stored lyric sheet intact."""
+    if not attempt:
+        return sheet
+    lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+    labels = [line.lower() for line in lines if line.startswith('[')]
+    phrases = [line for line in lines if not line.startswith('[')]
+    # In short clips a section change can swallow the downbeat of the hook.
+    if (seconds <= 45 and 3 <= len(phrases) <= 8 and
+            all(re.fullmatch(r'\[(verse( \d+)?|chorus|outro)\]', tag) for tag in labels)):
+        if attempt == 1:
+            return '[Chorus]\n' + '\n'.join(phrases) + '\n\n[Outro]'
+        # End each phrase explicitly so the final consonant has space.
+        if all(len(line.split()) > 4 for line in phrases):
+            return '[Verse]\n' + '\n'.join(
+                line if line[-1] in '.!?' else line.rstrip(',;') + '.' for line in phrases
+            ) + '\n\n[Outro]'
+    return link_short_lines(sheet)

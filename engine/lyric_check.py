@@ -5,6 +5,7 @@ from difflib import SequenceMatcher
 
 def words(text):
     text = re.sub(r'\[[^\]]*\]', ' ', text.lower())
+    text = re.sub(r'\bgood\s+night\b', 'goodnight', text)
     return re.findall(r"[a-z]+", text.replace("’", "").replace("'", ""))
 
 
